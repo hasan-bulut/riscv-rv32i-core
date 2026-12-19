@@ -15,12 +15,15 @@ Bu depo, Verilog HDL ile geliştirilen **RV32I** tabanlı RISC-V işlemci modül
 * **`rv32i_single_cycle`** ([rv32i_single_cycle.v](rtl/single_cycle/rv32i_single_cycle.v)) — Ortak alt modülleri ve senkron sıfırlamalı (`rst`) Program Sayacı (PC) mantığını birleştiren üst modüldür. `pc + 4` ve koşullu dallanma (`branch && alu_zero`) mantığıyla temel aritmetik, mantıksal, bellek erişimi (`lw`/`sw`) ve dallanma (`beq`) komutlarını yürütür.
 
 ### 3. Pipeline Bileşenleri (`rtl/pipeline/`) — *Eksik / Geliştirme Devam Ediyor*
-Pipeline mimarisi henüz tamamlanmamıştır; şu an yalnızca başlangıç bileşenleri mevcuttur ve geliştirme süreci devam etmektedir:
+Pipeline mimarisi henüz tamamlanmamıştır; aşama yazmaçları, yönlendirme ve tehlike algılama birimleri yazılmış olup üst modül ile testbench geliştirme süreci devam etmektedir:
 
 * **`if_id_reg`** ([if_id_reg.v](rtl/pipeline/if_id_reg.v)) — IF ve ID aşamaları arasında yer alan, `rst`, `stall` ve `flush` destekli pipeline yazmacıdır.
+* **`id_ex_reg`** ([id_ex_reg.v](rtl/pipeline/id_ex_reg.v)) — ID ve EX aşamaları arasında veri, yazmaç adresleri ve kontrol sinyallerini aktaran, `rst` ve `flush` destekli pipeline yazmacıdır.
+* **`ex_mem_reg`** ([ex_mem_reg.v](rtl/pipeline/ex_mem_reg.v)) — EX ve MEM aşamaları arasında ALU sonucu, bellek yazma verisi, hedef yazmaç ve kontrol sinyallerini aktaran `rst` destekli pipeline yazmacıdır.
+* **`mem_wb_reg`** ([mem_wb_reg.v](rtl/pipeline/mem_wb_reg.v)) — MEM ve WB aşamaları arasında ALU sonucu, bellekten okunan veri, hedef yazmaç ve kontrol sinyallerini aktaran `rst` destekli pipeline yazmacıdır.
 * **`rv32i_forwarding_unit`** ([rv32i_forwarding_unit.v](rtl/pipeline/rv32i_forwarding_unit.v)) — Veri tehlikelerini çözmek için `MEM` ve `WB` aşamalarından ALU girişlerine yönlendirme (`FWD_NONE`, `FWD_WB`, `FWD_MEM`) sinyallerini üretir (`x0` hariç, `MEM` önceliklidir).
-* `id_ex_reg.v`, `ex_mem_reg.v`, `mem_wb_reg.v` — Şu an yalnızca boş modül şablonlarıdır; port ve yazmaç mantıkları henüz yazılmamıştır.
-* Pipeline üst modülü, hazard/stall algılama birimi ve pipeline testbench dosyaları henüz eklenmemiştir.
+* **`rv32i_hazard_unit`** ([rv32i_hazard_unit.v](rtl/pipeline/rv32i_hazard_unit.v)) — Load-use veri tehlikelerini algılayarak `pc_stall`, `if_id_stall` ve `id_ex_flush` sinyallerini üretir (`x0` hariç).
+* Pipeline üst modülü ve pipeline testbench dosyaları henüz eklenmemiştir.
 
 ## Testbench (`tb/`)
 * **`tb_rv32i_single_cycle`** ([tb_rv32i_single_cycle.v](tb/tb_rv32i_single_cycle.v)) — `rv32i_single_cycle` çekirdeğini 32 kelimelik komut (`imem`) ve veri (`dmem`) bellek modelleriyle simüle eder.
@@ -53,7 +56,8 @@ Pipeline mimarisi henüz tamamlanmamıştır; şu an yalnızca başlangıç bile
 │   │   ├── id_ex_reg.v
 │   │   ├── if_id_reg.v
 │   │   ├── mem_wb_reg.v
-│   │   └── rv32i_forwarding_unit.v
+│   │   ├── rv32i_forwarding_unit.v
+│   │   └── rv32i_hazard_unit.v
 │   └── single_cycle/
 │       └── rv32i_single_cycle.v
 └── tb/
