@@ -12,16 +12,6 @@ module rv32i_single_cycle (
     output mem_write
 );
 
-    wire [31:0] next_pc = (branch && alu_zero) ? (pc + imm_b) : (pc + 32'd4);
-
-    always @(posedge clk) begin
-        if (rst) begin
-            pc <= 32'd0;
-        end else begin
-            pc <= next_pc;
-        end
-    end
-
     // Decoder Output Wire
     wire [6:0] opcode;
     wire [4:0] rd;
@@ -50,7 +40,16 @@ module rv32i_single_cycle (
     // Alu Output Wire
     wire [31:0] alu_result;
     wire alu_zero;
-    
+
+    wire [31:0] next_pc = (branch && alu_zero) ? (pc + imm_b) : (pc + 32'd4);
+
+    always @(posedge clk) begin
+        if (rst) begin
+            pc <= 32'd0;
+        end else begin
+            pc <= next_pc;
+        end
+    end
 
     assign mem_addr  = alu_result;
     assign mem_wdata = rd2;
